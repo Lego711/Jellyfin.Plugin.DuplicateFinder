@@ -3,6 +3,7 @@ using System.Text;
 using System.Collections;
 using System.Reflection;
 using System.Xml.Linq;
+using Jellyfin.Data.Enums;
 using Jellyfin.Plugin.DuplicateFinder.Models;
 using Jellyfin.Plugin.DuplicateFinder.Services;
 using Microsoft.AspNetCore.Authorization;
