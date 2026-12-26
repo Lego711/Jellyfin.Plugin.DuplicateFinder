@@ -149,15 +149,57 @@ public sealed class DuplicateScanner
 
     private static IEnumerable<string> EnumerateFilesSafe(string root, CancellationToken ct)
     {
-        var pending = new Stack<string>(); pending.Push(root);
+        // Do not follow symbolic links/reparse points: they can escape the configured
+        // scan root or create directory cycles.
+        var pending = new Stack<string>();
+        var rootIsReparsePoint = true;
+        try { rootIsReparsePoint = (File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+        if (rootIsReparsePoint) yield break;
+        pending.Push(root);
+
         while (pending.Count > 0)
         {
-            ct.ThrowIfCancellationRequested(); var dir = pending.Pop();
-            IEnumerable<string> dirs = []; IEnumerable<string> files = [];
-            try { dirs = Directory.EnumerateDirectories(dir); files = Directory.EnumerateFiles(dir); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-            foreach (var file in files) if (Extensions.Contains(Path.GetExtension(file))) yield return file;
-            // Directory traversal is iterative to avoid recursive stack growth.
-            foreach (var child in dirs) pending.Push(child);
+            ct.ThrowIfCancellationRequested();
+            var dir = pending.Pop();
+            string[] dirs = [];
+            string[] files = [];
+            // Materialize while inside each try block because enumeration is lazy.
+            // A failure listing subdirectories must not suppress readable media files.
+            try { dirs = Directory.EnumerateDirectories(dir).ToArray(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+            try { files = Directory.EnumerateFiles(dir).ToArray(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
+
+            foreach (var file in files)
+            {
+                ct.ThrowIfCancellationRequested();
+                var includeFile = false;
+                try
+                {
+                    includeFile = (File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0 &&
+                        Extensions.Contains(Path.GetExtension(file));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    // Ignore entries that disappear or become inaccessible during traversal.
+                }
+                if (includeFile) yield return file;
+            }
+
+            // Iterative traversal avoids recursive stack growth; linked directories are skipped.
+            foreach (var child in dirs)
+            {
+                try
+                {
+                    if ((File.GetAttributes(child) & FileAttributes.ReparsePoint) == 0)
+                        pending.Push(child);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+                {
+                    // Ignore inaccessible or concurrently removed directories.
+                }
+            }
         }
     }
 

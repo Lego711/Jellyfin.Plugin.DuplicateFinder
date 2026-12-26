@@ -1,3 +1,9 @@
+## 1.0.10.0
+- Aktualisiert den SQLite-Unterbau auf Microsoft.Data.Sqlite.Core 10.0.13 und SQLitePCLRaw 3.0.5 mit SQLite 3.55.0, um bekannte Schwachstellen veralteter nativer SQLite-Bundles zu vermeiden.
+- Härtet SQLite-Verbindungen mit privatem Cache, `trusted_schema=OFF`, `secure_delete=ON` und verbindungsweitem `synchronous=FULL`.
+- Verhindert beim Medienscan das Folgen von Symlinks/Reparse-Points und behandelt verzögerte Verzeichnis-Enumerationsfehler korrekt.
+- Validiert gespeicherte Scan-Pfade als absolute, existierende Verzeichnisse und behandelt ungültige Einstellungsanfragen sauber.
+
 # Changelog
 
 ## 1.0.9.0

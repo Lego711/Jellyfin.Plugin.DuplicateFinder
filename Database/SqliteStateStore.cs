@@ -15,7 +15,9 @@ public sealed class SqliteStateStore
         {
             DataSource = databasePath,
             Mode = SqliteOpenMode.ReadWriteCreate,
-            Cache = SqliteCacheMode.Shared
+            Cache = SqliteCacheMode.Private,
+            Pooling = false,
+            DefaultTimeout = 5
         };
         _connectionString = builder.ToString();
         Initialize();
@@ -25,10 +27,10 @@ public sealed class SqliteStateStore
     {
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
+        ConfigureConnection(connection);
         using var command = connection.CreateCommand();
         command.CommandText = """
             PRAGMA journal_mode=WAL;
-            PRAGMA synchronous=FULL;
             CREATE TABLE IF NOT EXISTS plugin_state (
                 id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
                 schema_version INTEGER NOT NULL,
@@ -43,6 +45,7 @@ public sealed class SqliteStateStore
     {
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
+        ConfigureConnection(connection);
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT payload FROM plugin_state WHERE id = 1;";
         return command.ExecuteScalar() as string;
@@ -50,8 +53,10 @@ public sealed class SqliteStateStore
 
     public void Save(string payload)
     {
+        ArgumentNullException.ThrowIfNull(payload);
         using var connection = new SqliteConnection(_connectionString);
         connection.Open();
+        ConfigureConnection(connection);
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -67,5 +72,19 @@ public sealed class SqliteStateStore
         command.Parameters.AddWithValue("$updated", DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         command.ExecuteNonQuery();
         transaction.Commit();
+    }
+
+    private static void ConfigureConnection(SqliteConnection connection)
+    {
+        // Apply connection-local safety and durability settings to every connection.
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            PRAGMA trusted_schema=OFF;
+            PRAGMA foreign_keys=ON;
+            PRAGMA secure_delete=ON;
+            PRAGMA synchronous=FULL;
+            PRAGMA busy_timeout=5000;
+            """;
+        command.ExecuteNonQuery();
     }
 }

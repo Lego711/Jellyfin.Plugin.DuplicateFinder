@@ -13,7 +13,7 @@ using MediaBrowser.Model.Entities;
 
 namespace Jellyfin.Plugin.DuplicateFinder.Api;
 
-public sealed record SettingsRequest(string[] ScanPaths, bool EnableSha256, bool UseFilenameMatching, bool UseFileSizeAsHint, int MinimumNameSimilarityPercent, string FfprobePath);
+public sealed record SettingsRequest(string[]? ScanPaths, bool EnableSha256, bool UseFilenameMatching, bool UseFileSizeAsHint, int MinimumNameSimilarityPercent, string? FfprobePath);
 
 [ApiController]
 [Authorize(Policy = "RequiresElevation")]
@@ -37,12 +37,29 @@ public sealed class DuplicateFinderController : ControllerBase
     }
 
     [HttpPost("Settings")]
-    public ActionResult SaveSettings([FromBody] SettingsRequest request)
+    public ActionResult SaveSettings([FromBody] SettingsRequest? request)
     {
+        if (request is null) return BadRequest("Ungültige Einstellungen.");
         var plugin = Plugin.Instance;
         if (plugin is null) return StatusCode(503);
-        var paths = (request.ScanPaths ?? []).Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-        if (paths.Length > 30 || paths.Any(p => !Directory.Exists(p))) return BadRequest("Maximal 30 existierende Scan-Verzeichnisse sind erlaubt.");
+
+        var suppliedPaths = request.ScanPaths ?? [];
+        if (suppliedPaths.Length > 30 || suppliedPaths.Any(string.IsNullOrWhiteSpace))
+            return BadRequest("Maximal 30 absolute Scan-Verzeichnisse sind erlaubt.");
+
+        string[] paths;
+        try
+        {
+            if (suppliedPaths.Any(path => !Path.IsPathFullyQualified(path)))
+                return BadRequest("Alle Scan-Pfade müssen absolut angegeben werden.");
+            paths = suppliedPaths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return BadRequest("Mindestens ein Scan-Pfad ist ungültig.");
+        }
+        if (paths.Any(path => !Directory.Exists(path)))
+            return BadRequest("Alle Scan-Pfade müssen auf existierende Verzeichnisse zeigen.");
         var config = plugin.Configuration;
         config.ScanPaths = paths;
         config.EnableSha256 = request.EnableSha256;
