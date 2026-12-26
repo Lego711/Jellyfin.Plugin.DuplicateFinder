@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Runtime SQLite database and sidecar files
+DuplicateFinder/*.sqlite3
+DuplicateFinder/*.sqlite3-shm
+DuplicateFinder/*.sqlite3-wal
