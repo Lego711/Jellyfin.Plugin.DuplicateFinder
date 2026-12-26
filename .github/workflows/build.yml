@@ -1,25 +1,64 @@
-name: Build
+
+name: Build and Release
+
 on:
   push:
     branches: [ main, master ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore Jellyfin.Plugin.DuplicateFinder.csproj
+
       - name: Build
-        run: dotnet build -c Release --no-restore
-      - name: Publish artifacts
-        run: dotnet publish -c Release --no-build -o artifacts
-      - uses: actions/upload-artifact@v4
+        run: dotnet build Jellyfin.Plugin.DuplicateFinder.csproj -c Release --no-restore
+
+      - name: Publish
+        run: dotnet publish Jellyfin.Plugin.DuplicateFinder.csproj -c Release --no-build -o publish
+
+      - name: Create plugin package
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          ZIP="Jellyfin.Plugin.DuplicateFinder_${VERSION}.zip"
+
+          cd publish
+          zip -r "../${ZIP}" .
+          cd ..
+
+          md5sum "${ZIP}" > "${ZIP}.md5"
+          sha256sum "${ZIP}" > "${ZIP}.sha256"
+
+      - name: Upload build artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
         with:
           name: Jellyfin.Plugin.DuplicateFinder
-          path: artifacts/
+          path: publish/
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Jellyfin.Plugin.DuplicateFinder_*.zip
+            Jellyfin.Plugin.DuplicateFinder_*.md5
+            Jellyfin.Plugin.DuplicateFinder_*.sha256
