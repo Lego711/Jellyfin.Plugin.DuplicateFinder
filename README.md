@@ -1,5 +1,10 @@
 # Jellyfin Duplicate Finder
 
+## Release-Paket
+
+Der Release-Workflow veröffentlicht die Plugin-DLL zusammen mit `meta.json`. Die Metadaten werden vor dem Verpacken gegen Git-Tag, Plugin-GUID und DLL-Datei geprüft.
+
+
 Read-only plugin for finding likely duplicate movies and TV episodes in Jellyfin-managed media folders.
 
 ## Current development snapshot (1.1.1.0)

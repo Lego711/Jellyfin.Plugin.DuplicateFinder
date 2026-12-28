@@ -45,8 +45,20 @@ jobs:
               meta = json.load(f)
           if meta.get("version") != expected:
               raise SystemExit(f"meta.json version {meta.get('version')} does not match tag {expected}")
+          if meta.get("guid") != "d7a4c18e-3c72-4d15-9c2b-8a61e5f04b93":
+              raise SystemExit("meta.json GUID does not match the Duplicate Finder plugin")
+          assemblies = meta.get("assemblies")
+          expected_assembly = "Jellyfin.Plugin.DuplicateFinder.dll"
+          if not isinstance(assemblies, list) or expected_assembly not in assemblies:
+              raise SystemExit(f"meta.json assemblies must include {expected_assembly}")
           if not os.path.isfile("publish/meta.json"):
               raise SystemExit("publish/meta.json is missing")
+          if not os.path.isfile(f"publish/{expected_assembly}"):
+              raise SystemExit(f"Published plugin assembly is missing: {expected_assembly}")
+          with open("publish/meta.json", encoding="utf-8") as f:
+              published_meta = json.load(f)
+          if published_meta != meta:
+              raise SystemExit("Published meta.json differs from repository meta.json")
           PY
 
       - name: Create plugin package

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2.0
+- Ergänzt die Plugin-DLL explizit in `meta.json` unter `assemblies`.
+- Vereinheitlicht Plugin-, Assembly- und Dateiversion auf `1.1.2.0`.
+- Erweitert die Release-Prüfung: GUID, Assembly-Eintrag, DLL und kopierte `meta.json` werden vor dem Verpacken validiert.
+
 ## 1.1.1.0
 - Ergänzt die Jellyfin-Plugin-Metadaten `meta.json` im Quellcode.
 - Übernimmt `meta.json` beim Publish automatisch in das Plugin-Paket.
