@@ -33,6 +33,22 @@ jobs:
       - name: Publish
         run: dotnet publish Jellyfin.Plugin.DuplicateFinder.csproj -c Release --no-build -o publish
 
+      - name: Verify package metadata
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          python3 - <<'PY'
+          import json, os, sys
+          expected = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          with open("meta.json", encoding="utf-8") as f:
+              meta = json.load(f)
+          if meta.get("version") != expected:
+              raise SystemExit(f"meta.json version {meta.get('version')} does not match tag {expected}")
+          if not os.path.isfile("publish/meta.json"):
+              raise SystemExit("publish/meta.json is missing")
+          PY
+
       - name: Create plugin package
         if: startsWith(github.ref, 'refs/tags/')
         run: |

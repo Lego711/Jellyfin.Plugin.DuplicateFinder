@@ -2,7 +2,7 @@
 
 Read-only plugin for finding likely duplicate movies and TV episodes in Jellyfin-managed media folders.
 
-## Current development snapshot (1.1.0.0)
+## Current development snapshot (1.1.1.0)
 
 Implemented in this starter build:
 - Admin-only API and embedded dashboard page.

@@ -1,3 +1,10 @@
+# Changelog
+
+## 1.1.1.0
+- Ergänzt die Jellyfin-Plugin-Metadaten `meta.json` im Quellcode.
+- Übernimmt `meta.json` beim Publish automatisch in das Plugin-Paket.
+- Vereinheitlicht die Paketversion mit AssemblyVersion und FileVersion.
+
 ## 1.0.10.0
 - Aktualisiert den SQLite-Unterbau auf Microsoft.Data.Sqlite.Core 10.0.13 und SQLitePCLRaw 3.0.5 mit SQLite 3.55.0, um bekannte Schwachstellen veralteter nativer SQLite-Bundles zu vermeiden.
 - Härtet SQLite-Verbindungen mit privatem Cache, `trusted_schema=OFF`, `secure_delete=ON` und verbindungsweitem `synchronous=FULL`.
