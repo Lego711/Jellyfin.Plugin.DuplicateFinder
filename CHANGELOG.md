@@ -65,3 +65,12 @@
 - Externe-ID-Treffer werden bei Episoden zusätzlich nach Staffel- und Episodennummer getrennt.
 - Dateiname-Matching berücksichtigt nun Serienname und Jellyfin-Staffel-/Episodenwerte, wenn vorhanden.
 - Provider-ID-Auslesung erfolgt defensiv per Reflection, um Unterschiede zwischen Jellyfin-Modellversionen abzufedern.
+
+
+## 1.1.0.0
+- Dashboard in vier Bereiche gegliedert: Übersicht, Duplikate, Scan-Verlauf und Einstellungen.
+- Kennzahlen für Gruppen, Trefferdateien und Datenvolumen ergänzt.
+- Filter- und Suchleiste übersichtlicher gestaltet.
+- Echte Tabellenansicht neben der Posteransicht ergänzt.
+- Scan-Aktionen, Export und Einstellungen in die neue Oberfläche integriert.
+- Read-only-Verhalten beibehalten; keine Dateioperationen zum Löschen, Verschieben oder Umbenennen.

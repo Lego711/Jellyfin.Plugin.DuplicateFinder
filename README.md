@@ -2,7 +2,7 @@
 
 Read-only plugin for finding likely duplicate movies and TV episodes in Jellyfin-managed media folders.
 
-## Current development snapshot (1.0.9)
+## Current development snapshot (1.1.0.0)
 
 Implemented in this starter build:
 - Admin-only API and embedded dashboard page.
@@ -89,3 +89,7 @@ Die Ergebnisansicht bietet Filter für Medientyp, Auflösung, Videocodec, Mindes
 
 ### SQLite-Speicherung (1.0.9.0)
 Der Plugin-Zustand wird in `DuplicateFinder/duplicatefinder.sqlite3` gespeichert. Die Datenbank enthält derzeit eine transaktional aktualisierte Zustandszeile mit serialisierten Gruppen, letztem Scan und maximal 30 Historieneinträgen. Bereits vorhandene `state.json`-Daten werden beim ersten Start importiert und bleiben als Rückfallkopie erhalten. WAL und `synchronous=FULL` sind aktiviert. Jede Verbindung verwendet privaten Cache, `trusted_schema=OFF`, `secure_delete=ON` und ein festes Busy-Timeout. Die native SQLite-Laufzeit wird über `SQLitePCLRaw` 3.x und `SourceGear.sqlite3` eingebunden, damit keine veraltete native SQLite-Bibliothek aus dem bisherigen 2.1.x-Bundle geladen wird. Die Nutzlast ist noch nicht relational normalisiert; SQL-basierte Filter und inkrementelle Indizes sind spätere Schritte.
+
+
+## Dashboard (1.1.0.0)
+Die eingebettete Plugin-Seite ist in die Bereiche Übersicht, Duplikate, Scan-Verlauf und Einstellungen gegliedert. Die Übersicht zeigt aus den vorhandenen Duplikatgruppen abgeleitete Kennzahlen. Für Treffer gibt es eine Posteransicht und eine Tabellenansicht sowie Filter für Medientyp, Auflösung, Codec, Trefferwert und Dateigröße. Die vorhandenen Scan- und Export-Endpunkte werden weiterverwendet.

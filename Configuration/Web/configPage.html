@@ -1,76 +1,129 @@
-
-<div id="DuplicateFinderPage"
-     data-role="page"
-     class="page type-interior pluginConfigurationPage">
-
+<div id="DuplicateFinderPage" data-role="page" class="page type-interior pluginConfigurationPage">
   <div data-role="content" class="content-primary">
+    <style>
+      #duplicate-finder { --df-border: rgba(127,127,127,.25); --df-muted: var(--secondary-text-color, #999); padding: 22px; color: inherit; font-family: inherit; }
+      #duplicate-finder .df-header { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+      #duplicate-finder .df-brand { display:flex; align-items:center; gap:12px; }
+      #duplicate-finder .df-mark { display:grid; place-items:center; width:42px;height:42px;border-radius:12px;background:var(--theme-primary-color, #00a4dc);color:white;font-size:22px;font-weight:700; }
+      #duplicate-finder h1 { margin:0; font-size:1.65em; }
+      #duplicate-finder .df-subtitle { margin:4px 0 0;color:var(--df-muted); }
+      #duplicate-finder .df-nav { display:flex; gap:7px; flex-wrap:wrap; border-bottom:1px solid var(--df-border); margin:18px 0 20px; padding-bottom:10px; }
+      #duplicate-finder .df-nav button { border:1px solid var(--df-border); border-radius:8px; padding:9px 13px; background:transparent; color:inherit; cursor:pointer; }
+      #duplicate-finder .df-nav button[aria-selected="true"] { background:var(--theme-primary-color, #00a4dc); border-color:transparent; color:#fff; }
+      #duplicate-finder .df-panel[hidden] { display:none !important; }
+      #duplicate-finder .df-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:14px 0 20px; }
+      #duplicate-finder .df-stat { border:1px solid var(--df-border); border-radius:12px; padding:15px; background:var(--theme-card-bg, rgba(127,127,127,.08)); min-width:0; }
+      #duplicate-finder .df-stat-label { color:var(--df-muted);font-size:.9em; }
+      #duplicate-finder .df-stat-value { font-size:1.65em;font-weight:700;margin-top:5px;overflow-wrap:anywhere; }
+      #duplicate-finder .df-toolbar { display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin:14px 0; }
+      #duplicate-finder .df-toolbar input,#duplicate-finder .df-toolbar select,#duplicate-finder .df-field input,#duplicate-finder .df-field textarea { max-width:100%; padding:9px 10px; border:1px solid var(--df-border); border-radius:7px; background:var(--theme-input-bg, transparent); color:inherit; }
+      #duplicate-finder .df-toolbar input[type="search"] { flex:1; min-width:210px; }
+      #duplicate-finder .df-button { border:1px solid var(--df-border); border-radius:7px; padding:9px 13px; background:var(--theme-button-background, rgba(127,127,127,.13)); color:inherit; cursor:pointer; }
+      #duplicate-finder .df-button.primary { background:var(--theme-primary-color, #00a4dc);border-color:transparent;color:#fff; }
+      #duplicate-finder .df-button:disabled { opacity:.55;cursor:wait; }
+      #duplicate-finder .df-status { border:1px solid var(--df-border);border-radius:10px;padding:13px 15px;margin:12px 0;background:var(--theme-card-bg, rgba(127,127,127,.07)); }
+      #duplicate-finder .df-muted { color:var(--df-muted); }
+      #duplicate-finder .df-groups { display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:14px; }
+      #duplicate-finder .df-group { border:1px solid var(--df-border);border-radius:12px;padding:15px;background:var(--theme-card-bg, rgba(127,127,127,.07));min-width:0; }
+      #duplicate-finder .df-group-head { display:flex;justify-content:space-between;align-items:flex-start;gap:10px; }
+      #duplicate-finder .df-group h3 { margin:0 0 7px;font-size:1.08em; }
+      #duplicate-finder .df-pill { display:inline-block;border:1px solid var(--df-border);border-radius:999px;padding:3px 8px;font-size:.8em;white-space:nowrap; }
+      #duplicate-finder .df-files { margin-top:10px; }
+      #duplicate-finder .df-file { display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--df-border);min-width:0; }
+      #duplicate-finder .df-poster { flex:0 0 76px;width:76px;height:112px;display:grid;place-items:center;overflow:hidden;border-radius:6px;background:rgba(127,127,127,.13);font-size:.75em;color:var(--df-muted); }
+      #duplicate-finder .df-poster img { width:100%;height:100%;object-fit:cover; }
+      #duplicate-finder .df-file-info { min-width:0;flex:1; }
+      #duplicate-finder .df-file-info small { display:block;margin-top:4px;overflow-wrap:anywhere;color:var(--df-muted); }
+      #duplicate-finder .df-table-wrap { overflow:auto;border:1px solid var(--df-border);border-radius:10px; }
+      #duplicate-finder table { width:100%;border-collapse:collapse;min-width:620px; }
+      #duplicate-finder th,#duplicate-finder td { text-align:left;padding:11px;border-bottom:1px solid var(--df-border);vertical-align:top; }
+      #duplicate-finder th { background:rgba(127,127,127,.1); }
+      #duplicate-finder .df-field { display:grid;gap:6px;margin:13px 0;max-width:760px; }
+      #duplicate-finder .df-field textarea { width:100%;box-sizing:border-box; }
+      #duplicate-finder .df-check { display:flex;gap:9px;align-items:center;margin:12px 0; }
+      #duplicate-finder .df-empty { padding:24px;text-align:center;border:1px dashed var(--df-border);border-radius:10px;color:var(--df-muted); }
+      @media(max-width:600px) { #duplicate-finder{padding:12px} #duplicate-finder .df-poster{flex-basis:60px;width:60px;height:90px} }
+    </style>
 
-    <div id="duplicate-finder"
-         style="padding:24px;color:inherit;font-family:inherit">
-
-      <h1>Duplicate Finder</h1>
-
-      <p>
-        Read-only Analyse deiner Jellyfin-Filme und Serienepisoden.
-        Alternativ kannst du manuelle Scan-Pfade angeben.
-        Es werden keine Dateien verändert.
-      </p>
-
-      <details style="margin:18px 0">
-        <summary>Einstellungen</summary>
-        <p>Scan-Verzeichnisse (ein absoluter Pfad pro Zeile)</p>
-        <textarea id="paths" rows="4" style="width:100%;max-width:700px"></textarea>
-        <p><label><input id="hash" type="checkbox"> SHA-256 aktivieren (liest jede Datei vollständig)</label></p>
-        <p><label><input id="filename" type="checkbox" checked> Dateinamenvergleich aktivieren</label></p>
-        <p><label><input id="sizehint" type="checkbox" checked> Dateigröße als zusätzlichen Hinweis verwenden</label></p>
-        <p><label>Titelähnlichkeit (70–100 %) <input id="similarity" type="number" min="70" max="100" value="90"></label></p>
-        <p><label>ffprobe-Pfad <input id="ffprobe" value="ffprobe"></label></p>
-        <button id="save" class="emby-button raised">Einstellungen speichern</button>
-      </details>
-
-      <div style="display:flex;gap:12px;flex-wrap:wrap;margin:18px 0">
-        <button id="scanLibrary" class="emby-button raised button-submit">Jellyfin-Bibliothek scannen</button>
-        <button id="scan" class="emby-button">Manuelle Pfade scannen</button>
-        <button id="refresh" class="emby-button">Ergebnisse aktualisieren</button>
-        <button id="export" class="emby-button">CSV exportieren</button>
-        <button id="exportExcel" class="emby-button">Excel-Bericht exportieren</button>
-        <input id="search" type="search" placeholder="Film oder Dateiname suchen" style="min-width:260px;padding:10px">
-      </div>
-
-      <details style="margin:12px 0" open>
-        <summary>Ergebnisfilter</summary>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;padding:12px 0;align-items:end">
-          <label>Medientyp<br><select id="filterKind"><option value="all">Alle</option><option value="movie">Filme</option><option value="episode">Serienepisoden</option></select></label>
-          <label>Auflösung<br><select id="filterResolution"><option value="all">Alle</option><option value="uhd">4K / UHD</option><option value="fhd">Full HD</option><option value="hd">HD</option><option value="sd">SD / unbekannt</option></select></label>
-          <label>Videocodec<br><select id="filterCodec"><option value="all">Alle</option><option value="hevc">HEVC / H.265</option><option value="h264">H.264 / AVC</option><option value="av1">AV1</option><option value="other">Andere / unbekannt</option></select></label>
-          <label>Trefferwert mindestens<br><select id="filterScore"><option value="0">0 %</option><option value="70">70 %</option><option value="80">80 %</option><option value="90">90 %</option><option value="95">95 %</option></select></label>
-          <label>Min. Dateigröße (GB)<br><input id="filterMinSize" type="number" min="0" step="0.1" value="0" style="width:110px"></label>
-          <label>Max. Dateigröße (GB)<br><input id="filterMaxSize" type="number" min="0" step="0.1" placeholder="ohne Limit" style="width:130px"></label>
-          <button id="clearFilters" class="emby-button">Filter zurücksetzen</button>
+    <main id="duplicate-finder">
+      <header class="df-header">
+        <div class="df-brand">
+          <div class="df-mark" aria-hidden="true">D</div>
+          <div><h1>Duplicate Finder</h1><p class="df-subtitle">Doppelte Filme und Serienepisoden finden – sicher und ausschließlich lesend.</p></div>
         </div>
-      </details>
+        <div class="df-toolbar" style="margin:0">
+          <button id="scanLibrary" class="df-button primary">Jellyfin-Bibliothek scannen</button>
+          <button id="scan" class="df-button">Konfigurierte Pfade scannen</button>
+          <button id="refresh" class="df-button">Aktualisieren</button>
+        </div>
+      </header>
 
-      <details style="margin:12px 0">
-        <summary>Scan-Historie (letzte 30 erfolgreiche Scans)</summary>
-        <div id="history" style="padding:12px 0">Noch keine Scan-Historie vorhanden.</div>
-      </details>
+      <nav class="df-nav" aria-label="Duplicate Finder Bereiche">
+        <button type="button" data-tab="overview" aria-selected="true">Übersicht</button>
+        <button type="button" data-tab="duplicates" aria-selected="false">Duplikate</button>
+        <button type="button" data-tab="history" aria-selected="false">Scan-Verlauf</button>
+        <button type="button" data-tab="settings" aria-selected="false">Einstellungen</button>
+      </nav>
 
-      <div style="display:flex;gap:8px;align-items:center;margin:14px 0">
-        <strong>Ansicht:</strong>
-        <button id="viewCards" class="emby-button raised" aria-pressed="true">Poster</button>
-        <button id="viewTable" class="emby-button" aria-pressed="false">Tabelle</button>
-      </div>
+      <section class="df-panel" data-panel="overview">
+        <h2>Übersicht</h2>
+        <div class="df-grid">
+          <div class="df-stat"><div class="df-stat-label">Duplikatgruppen</div><div class="df-stat-value" id="statGroups">–</div></div>
+          <div class="df-stat"><div class="df-stat-label">Dateien in Gruppen</div><div class="df-stat-value" id="statFiles">–</div></div>
+          <div class="df-stat"><div class="df-stat-label">Zusätzliche Trefferdateien</div><div class="df-stat-value" id="statExtra">–</div></div>
+          <div class="df-stat"><div class="df-stat-label">Gesamtgröße der Treffer</div><div class="df-stat-value" id="statBytes">–</div></div>
+        </div>
+        <div id="status" class="df-status" role="status" aria-live="polite">Lade Plugin-Status …</div>
+        <h3>Zuletzt gefundene Gruppen</h3>
+        <div id="overviewGroups" class="df-groups"></div>
+      </section>
 
-      <div id="status" class="paperList" style="padding:16px;margin-bottom:16px">
-        Noch kein Scan ausgeführt.
-      </div>
+      <section class="df-panel" data-panel="duplicates" hidden>
+        <h2>Duplikate</h2>
+        <p class="df-muted">Treffer sind Kandidaten zur manuellen Prüfung. Es werden keine Dateien automatisch verändert.</p>
+        <div class="df-toolbar">
+          <input id="search" type="search" placeholder="Titel oder Dateiname suchen" aria-label="Duplikate durchsuchen">
+          <select id="filterKind" aria-label="Medientyp"><option value="all">Alle Medientypen</option><option value="movie">Filme</option><option value="episode">Serienepisoden</option></select>
+          <select id="filterResolution" aria-label="Auflösung"><option value="all">Alle Auflösungen</option><option value="uhd">4K / UHD</option><option value="fhd">Full HD</option><option value="hd">HD</option><option value="sd">SD / unbekannt</option></select>
+          <select id="filterCodec" aria-label="Videocodec"><option value="all">Alle Codecs</option><option value="hevc">HEVC / H.265</option><option value="h264">H.264 / AVC</option><option value="av1">AV1</option><option value="other">Andere / unbekannt</option></select>
+          <select id="filterScore" aria-label="Mindest-Trefferwert"><option value="0">Alle Trefferwerte</option><option value="70">Mind. 70 %</option><option value="80">Mind. 80 %</option><option value="90">Mind. 90 %</option><option value="95">Mind. 95 %</option></select>
+          <input id="filterMinSize" type="number" min="0" step="0.1" value="0" placeholder="Min. GB" aria-label="Minimale Dateigröße in GB" style="width:100px">
+          <input id="filterMaxSize" type="number" min="0" step="0.1" placeholder="Max. GB" aria-label="Maximale Dateigröße in GB" style="width:100px">
+          <button id="clearFilters" class="df-button">Filter zurücksetzen</button>
+          <button id="viewCards" class="df-button" aria-pressed="true">Posteransicht</button>
+          <button id="viewTable" class="df-button" aria-pressed="false">Tabellenansicht</button>
+          <button id="export" class="df-button">CSV exportieren</button>
+          <button id="exportExcel" class="df-button">Excel-Bericht</button>
+        </div>
+        <div id="resultCount" class="df-muted" style="margin:8px 0"></div>
+        <div id="groups" class="df-groups" data-view="cards"></div>
+      </section>
 
-      <div id="groups" data-view="cards"
-           style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px">
-      </div>
+      <section class="df-panel" data-panel="history" hidden>
+        <h2>Scan-Verlauf</h2>
+        <p class="df-muted">Die letzten gespeicherten Scan-Zusammenfassungen.</p>
+        <div id="history" class="df-status">Noch keine Scan-Historie vorhanden.</div>
+      </section>
 
-    </div>
+      <section class="df-panel" data-panel="settings" hidden>
+        <h2>Einstellungen</h2>
+        <p class="df-muted">Die Pfade müssen für den Jellyfin-Server erreichbar sein. SHA-256 liest den Dateiinhalt vollständig, verändert ihn aber nicht.</p>
+        <label class="df-field">Scan-Verzeichnisse (ein absoluter Pfad pro Zeile)
+          <textarea id="paths" rows="5" spellcheck="false"></textarea>
+        </label>
+        <label class="df-check"><input id="hash" type="checkbox"> SHA-256-Prüfung aktivieren</label>
+        <label class="df-check"><input id="filename" type="checkbox" checked> Dateinamenvergleich aktivieren</label>
+        <label class="df-check"><input id="sizehint" type="checkbox" checked> Dateigröße als zusätzlichen Hinweis verwenden</label>
+        <label class="df-field">Mindest-Titelähnlichkeit (70–100 %)
+          <input id="similarity" type="number" min="70" max="100" value="90" style="width:130px">
+        </label>
+        <label class="df-field">Pfad zu ffprobe
+          <input id="ffprobe" value="ffprobe" style="width:320px">
+        </label>
+        <button id="save" class="df-button primary">Einstellungen speichern</button>
+        <div id="settingsStatus" class="df-status" role="status" aria-live="polite">Einstellungen werden geladen …</div>
+      </section>
+    </main>
   </div>
 </div>
-
 <script src="duplicateFinder.js"></script>
