@@ -1,0 +1,11 @@
+{
+  "category": "General",
+  "guid": "d7a4c18e-3c72-4d15-9c2b-8a61e5f04b93",
+  "name": "Jellyfin Duplicate Finder",
+  "description": "Find potential duplicate movies and TV episodes in your Jellyfin library.",
+  "overview": "Identify duplicate media in your Jellyfin library. The plugin is read-only and does not modify media files.",
+  "owner": "Lego711",
+  "targetAbi": "12.4.0.0",
+  "version": "1.1.0.0",
+  "timestamp": "2026-12-28T10:00:00Z"
+}
